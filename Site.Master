@@ -1,0 +1,81 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="DatPhongKhachSan.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">Đặt Phòng Khách Sạn &amp; Nhà Nghỉ</asp:ContentPlaceHolder></title>
+    <link href="~/Content/site.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <header class="top-header">
+            <div class="header-inner">
+                <a href="~/Home.aspx" runat="server" class="brand">StayVN - Đặt Phòng Trực Tuyến</a>
+                <nav class="nav-links">
+                    <a href="~/Home.aspx" runat="server">Trang chủ</a>
+                    <a href="~/DanhSachKhachSan.aspx" runat="server">Khách sạn &amp; Nhà nghỉ</a>
+                    <asp:HyperLink ID="lnkDonDatCuaToi" runat="server" NavigateUrl="~/DonDatCuaToi.aspx" Visible="false">Đơn đặt của tôi</asp:HyperLink>
+                    <asp:HyperLink ID="lnkThongTinCaNhan" runat="server" NavigateUrl="~/ThongTinCaNhan.aspx" Visible="false">Tài khoản</asp:HyperLink>
+                    <asp:HyperLink ID="lnkQuanTri" runat="server" NavigateUrl="~/Admin/ThongKe.aspx" Visible="false">Quản trị</asp:HyperLink>
+                    <asp:HyperLink ID="lnkDangNhap" runat="server" NavigateUrl="~/DangNhap.aspx" CssClass="nav-auth-btn">Đăng nhập</asp:HyperLink>
+                    <asp:HyperLink ID="lnkDangKy" runat="server" NavigateUrl="~/DangKy.aspx" CssClass="nav-auth-btn">Đăng ký</asp:HyperLink>
+                    <asp:Label ID="lblXinChao" runat="server" CssClass="user-pill" Visible="false"></asp:Label>
+                    <asp:LinkButton ID="btnDangXuat" runat="server" CssClass="nav-btn-link" Visible="false" OnClick="btnDangXuat_Click" CausesValidation="false">Đăng xuất</asp:LinkButton>
+                </nav>
+            </div>
+        </header>
+
+        <div id="mainContainer" runat="server" class="main-container">
+            <aside id="pnlSidebar" runat="server">
+                <div class="sidebar-box">
+                    <h3>Địa điểm phổ biến</h3>
+                    <ul class="location-list">
+                        <li>
+                            <asp:LinkButton ID="lnkTatCaDiaDiem" runat="server" CssClass="location-link" OnClick="lnkTatCaDiaDiem_Click" CausesValidation="false">Tất cả địa điểm</asp:LinkButton>
+                        </li>
+                        <asp:Repeater ID="rptDiaDiem" runat="server" OnItemCommand="rptDiaDiem_ItemCommand">
+                            <ItemTemplate>
+                                <li>
+                                    <asp:LinkButton ID="lnkDiaDiem" runat="server"
+                                        CssClass="location-link"
+                                        CommandName="ChonDiaDiem"
+                                        CommandArgument='<%# Eval("Location") %>'
+                                        CausesValidation="false">
+                                        <%# Eval("Location") %> (<%# Eval("SoLuong") %>)
+                                    </asp:LinkButton>
+                                </li>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </ul>
+                </div>
+
+                <div class="sidebar-box">
+                    <h3>Thống kê hệ thống</h3>
+                    <div class="stat-row">
+                        <span>Cơ sở lưu trú</span>
+                        <asp:Label ID="lblTongKhachSan" runat="server" CssClass="stat-value" Text="0" />
+                    </div>
+                    <div class="stat-row">
+                        <span>Phòng sẵn sàng</span>
+                        <asp:Label ID="lblTongPhong" runat="server" CssClass="stat-value" Text="0" />
+                    </div>
+                    <div class="stat-row">
+                        <span>Đơn chờ xác nhận</span>
+                        <asp:Label ID="lblDonCho" runat="server" CssClass="stat-value" Text="0" />
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            &copy; <%= DateTime.Now.Year %> Hệ thống Đặt phòng Khách sạn &amp; Nhà nghỉ trực tuyến (ASP.NET Web Forms &amp; SQL Server LocalDB).
+        </footer>
+    </form>
+</body>
+</html>
