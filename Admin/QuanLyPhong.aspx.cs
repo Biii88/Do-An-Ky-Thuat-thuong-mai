@@ -12,11 +12,8 @@ namespace DatPhongKhachSan.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!Page.IsPostBack)
-            {
-                NapKhachSan();
-                NapLoaiPhong();
-            }
+            Response.Redirect("~/Admin/ThongKe.aspx", true);
+            return;
         }
 
         private void NapKhachSan()
@@ -159,7 +156,21 @@ namespace DatPhongKhachSan.Admin
         {
             int roomTypeId = Convert.ToInt32(hfRoomTypeId.Value);
             string code = txtMaPhong.Text.Trim();
-            if (roomTypeId <= 0 || string.IsNullOrEmpty(code)) return;
+            if (roomTypeId <= 0 || string.IsNullOrEmpty(code))
+            {
+                HienThongBao("Vui lòng nhập mã phòng hợp lệ.", false);
+                return;
+            }
+
+            object exists = _db.LayGiaTri(
+                "SELECT COUNT(*) FROM dbo.Rooms WHERE RoomTypeId = @RoomTypeId AND RoomCode = @RoomCode",
+                new SqlParameter("@RoomTypeId", roomTypeId),
+                new SqlParameter("@RoomCode", code));
+            if (Convert.ToInt32(exists ?? 0) > 0)
+            {
+                HienThongBao("Mã phòng '" + Server.HtmlEncode(code) + "' đã tồn tại trong loại phòng này.", false);
+                return;
+            }
 
             _db.ThucThiLenh(
                 "INSERT INTO dbo.Rooms (RoomTypeId, RoomCode, Status) VALUES (@RoomTypeId, @RoomCode, N'Available')",
@@ -167,27 +178,67 @@ namespace DatPhongKhachSan.Admin
                 new SqlParameter("@RoomCode", code));
 
             txtMaPhong.Text = "";
+            HienThongBao("Đã thêm phòng '" + Server.HtmlEncode(code) + "'.", true);
             NapDanhSachPhongCon(roomTypeId);
             NapLoaiPhong();
+        }
+
+        private bool CoTheGiamPhongSanSang(int roomId, int roomTypeId)
+        {
+            object stObj = _db.LayGiaTri("SELECT Status FROM dbo.Rooms WHERE RoomId = @RoomId", new SqlParameter("@RoomId", roomId));
+            string currentStatus = Convert.ToString(stObj);
+            if (!string.Equals(currentStatus, "Available", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            int currentAvail = Convert.ToInt32(_db.LayGiaTri(
+                "SELECT COUNT(*) FROM dbo.Rooms WHERE RoomTypeId = @RoomTypeId AND Status = N'Available'",
+                new SqlParameter("@RoomTypeId", roomTypeId)) ?? 0);
+
+            int maxBooked = Convert.ToInt32(_db.LayGiaTri(@"
+                SELECT ISNULL(MAX(TongDat), 0)
+                FROM (
+                    SELECT SUM(bd.Quantity) AS TongDat
+                    FROM dbo.BookingDetails bd
+                    INNER JOIN dbo.Bookings b ON bd.BookingId = b.BookingId
+                    WHERE bd.RoomTypeId = @RoomTypeId
+                      AND b.Status IN (N'Chờ xác nhận', N'Đã xác nhận', N'Đã nhận phòng')
+                      AND b.CheckOutDate > CAST(GETDATE() AS DATE)
+                    GROUP BY b.CheckInDate
+                ) t",
+                new SqlParameter("@RoomTypeId", roomTypeId)) ?? 0);
+
+            return (currentAvail - 1) >= maxBooked;
         }
 
         protected void gvPhong_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int roomId;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out roomId)) return;
+            int roomTypeId = Convert.ToInt32(hfRoomTypeId.Value);
 
             if (e.CommandName == "ToggleStatus")
             {
+                if (!CoTheGiamPhongSanSang(roomId, roomTypeId))
+                {
+                    HienThongBao("Không thể chuyển sang bảo trì vì số phòng sẵn sàng còn lại sẽ nhỏ hơn số phòng đã được đặt.", false);
+                    return;
+                }
                 _db.ThucThiLenh(
                     "UPDATE dbo.Rooms SET Status = CASE WHEN Status = N'Available' THEN N'Maintenance' ELSE N'Available' END WHERE RoomId = @RoomId",
                     new SqlParameter("@RoomId", roomId));
             }
             else if (e.CommandName == "XoaPhong")
             {
+                if (!CoTheGiamPhongSanSang(roomId, roomTypeId))
+                {
+                    HienThongBao("Không thể xóa phòng này vì số phòng sẵn sàng còn lại sẽ nhỏ hơn số phòng đã được đặt.", false);
+                    return;
+                }
                 _db.ThucThiLenh("DELETE FROM dbo.Rooms WHERE RoomId = @RoomId", new SqlParameter("@RoomId", roomId));
             }
 
-            int roomTypeId = Convert.ToInt32(hfRoomTypeId.Value);
             NapDanhSachPhongCon(roomTypeId);
             NapLoaiPhong();
         }

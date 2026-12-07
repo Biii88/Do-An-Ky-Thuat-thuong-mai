@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -91,6 +91,10 @@
     <Content Include="Admin\QuanLyPhong.aspx" />
     <Content Include="Admin\QuanLyDatPhong.aspx" />
     <Content Include="Admin\QuanLyNguoiDung.aspx" />
+    <Content Include="Hotel\ThongKeKhachSan.aspx" />
+    <Content Include="Hotel\QuanLyDatPhong.aspx" />
+    <Content Include="Hotel\QuanLyPhong.aspx" />
+    <Content Include="Hotel\KhachSanCuaToi.aspx" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
@@ -205,10 +209,46 @@
     <Compile Include="Admin\QuanLyNguoiDung.aspx.designer.cs">
       <DependentUpon>QuanLyNguoiDung.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Hotel\Hotel.Master.cs">
+      <DependentUpon>Hotel.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Hotel\Hotel.Master.designer.cs">
+      <DependentUpon>Hotel.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Hotel\ThongKeKhachSan.aspx.cs">
+      <DependentUpon>ThongKeKhachSan.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Hotel\ThongKeKhachSan.aspx.designer.cs">
+      <DependentUpon>ThongKeKhachSan.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Hotel\QuanLyDatPhong.aspx.cs">
+      <DependentUpon>QuanLyDatPhong.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Hotel\QuanLyDatPhong.aspx.designer.cs">
+      <DependentUpon>QuanLyDatPhong.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Hotel\QuanLyPhong.aspx.cs">
+      <DependentUpon>QuanLyPhong.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Hotel\QuanLyPhong.aspx.designer.cs">
+      <DependentUpon>QuanLyPhong.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Hotel\KhachSanCuaToi.aspx.cs">
+      <DependentUpon>KhachSanCuaToi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Hotel\KhachSanCuaToi.aspx.designer.cs">
+      <DependentUpon>KhachSanCuaToi.aspx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Site.Master" />
     <Content Include="Admin\Admin.Master" />
+    <Content Include="Hotel\Hotel.Master" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">15.0</VisualStudioVersion>

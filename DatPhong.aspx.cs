@@ -28,6 +28,19 @@ namespace DatPhongKhachSan
                 return;
             }
 
+            if (BaoMat.LaAdmin(Session))
+            {
+                Response.Redirect("~/Admin/ThongKe.aspx", true);
+                return;
+            }
+
+            if (BaoMat.LaKhachSan(Session))
+            {
+                pnlFormDat.Visible = false;
+                HienLoi("Tài khoản Khách sạn không được phép đặt phòng. Chỉ tài khoản Khách hàng mới có thể đặt phòng.");
+                return;
+            }
+
             if (HotelId <= 0)
             {
                 pnlFormDat.Visible = false;
@@ -44,7 +57,7 @@ namespace DatPhongKhachSan
         private void NapThongTinBanDau()
         {
             DataTable dtHotel = _db.LayDataTable(
-                "SELECT HotelName FROM dbo.Hotels WHERE HotelId = @HotelId AND IsVisible = 1",
+                "SELECT HotelName FROM dbo.Hotels WHERE HotelId = @HotelId AND IsVisible = 1 AND ApprovalStatus = N'Đã duyệt'",
                 new SqlParameter("@HotelId", HotelId));
             if (dtHotel.Rows.Count == 0)
             {
@@ -164,6 +177,21 @@ namespace DatPhongKhachSan
                 return;
             }
 
+            // Kiểm tra loại phòng có đúng thuộc cơ sở lưu trú đang hiển thị & đã duyệt hay không
+            object giaObj = _db.LayGiaTri(
+                @"SELECT rt.PricePerNight
+                  FROM dbo.RoomTypes rt
+                  INNER JOIN dbo.Hotels h ON rt.HotelId = h.HotelId
+                  WHERE rt.RoomTypeId = @RoomTypeId AND rt.HotelId = @HotelId AND h.IsVisible = 1 AND h.ApprovalStatus = N'Đã duyệt'",
+                new SqlParameter("@RoomTypeId", roomTypeId),
+                new SqlParameter("@HotelId", HotelId));
+            if (giaObj == null || giaObj == DBNull.Value)
+            {
+                HienLoi("Loại phòng không thuộc cơ sở lưu trú này hoặc cơ sở đang tạm ẩn.");
+                return;
+            }
+
+            // Kiểm tra lại số phòng còn trống
             int phongTrong = _db.DemSoPhongKhaDung(roomTypeId, ngayNhan, ngayTra);
             if (phongTrong < soLuong)
             {
@@ -172,9 +200,6 @@ namespace DatPhongKhachSan
                 return;
             }
 
-            object giaObj = _db.LayGiaTri(
-                "SELECT PricePerNight FROM dbo.RoomTypes WHERE RoomTypeId = @RoomTypeId",
-                new SqlParameter("@RoomTypeId", roomTypeId));
             decimal donGia = Convert.ToDecimal(giaObj);
             int soDem = (ngayTra.Date - ngayNhan.Date).Days;
             decimal tongTien = donGia * soLuong * soDem;
@@ -192,6 +217,12 @@ namespace DatPhongKhachSan
                 new SqlParameter("@CheckOutDate", ngayTra.Date),
                 new SqlParameter("@TotalAmount", tongTien),
                 new SqlParameter("@Notes", txtGhiChu.Text.Trim()));
+
+            if (bookingId <= 0)
+            {
+                HienLoi("Không thể tạo đơn đặt phòng, vui lòng thử lại.");
+                return;
+            }
 
             _db.ThucThiLenh(
                 @"INSERT INTO dbo.BookingDetails (BookingId, RoomTypeId, Quantity, PricePerNight, Nights)

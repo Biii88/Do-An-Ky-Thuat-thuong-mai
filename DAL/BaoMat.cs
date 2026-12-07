@@ -40,6 +40,28 @@ namespace DatPhongKhachSan.DAL
                 && string.Equals(Convert.ToString(session["Role"]), "Admin", StringComparison.OrdinalIgnoreCase);
         }
 
+        public static bool LaKhachSan(System.Web.SessionState.HttpSessionState session)
+        {
+            return session != null
+                && session["UserId"] != null
+                && string.Equals(Convert.ToString(session["Role"]), "Hotel", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string HienThiTrangThaiDuyetBadge(string approvalStatus)
+        {
+            switch (approvalStatus)
+            {
+                case "Đã duyệt":
+                    return "badge-success";
+                case "Chờ duyệt":
+                    return "badge-warning";
+                case "Đã hủy":
+                    return "badge-danger";
+                default:
+                    return "badge-secondary";
+            }
+        }
+
         public static string HienThiTrangThaiBadge(string status)
         {
             switch (status)

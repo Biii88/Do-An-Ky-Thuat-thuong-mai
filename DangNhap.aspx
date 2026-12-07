@@ -27,7 +27,7 @@
         </p>
         <div class="alert alert-info" style="font-size:12px; margin-bottom:0;">
             <strong>Tài khoản mẫu (mật khẩu: 123456):</strong><br />
-            Khách hàng: <code>khach1</code> | Quản trị: <code>admin</code>
+            Khách hàng: <code>khach1</code> | Khách sạn: <code>hotel1</code> | Quản trị: <code>admin</code>
         </div>
     </div>
 </asp:Content>

@@ -11,6 +11,12 @@ namespace DatPhongKhachSan
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (BaoMat.LaAdmin(Session))
+            {
+                Response.Redirect("~/Admin/ThongKe.aspx", true);
+                return;
+            }
+
             if (!Page.IsPostBack)
             {
                 txtNgayNhan.Text = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
@@ -22,7 +28,7 @@ namespace DatPhongKhachSan
 
         private void NapDiaDiem()
         {
-            DataTable dt = _db.LayDataTable("SELECT DISTINCT Location FROM dbo.Hotels WHERE IsVisible = 1 ORDER BY Location");
+            DataTable dt = _db.LayDataTable("SELECT DISTINCT Location FROM dbo.Hotels WHERE IsVisible = 1 AND ApprovalStatus = N'Đã duyệt' ORDER BY Location");
             ddlDiaDiem.DataSource = dt;
             ddlDiaDiem.DataTextField = "Location";
             ddlDiaDiem.DataValueField = "Location";
@@ -36,7 +42,7 @@ namespace DatPhongKhachSan
                 SELECT h.HotelId, h.HotelName, h.Address, h.Location, h.ThumbnailUrl,
                        (SELECT MIN(rt.PricePerNight) FROM dbo.RoomTypes rt WHERE rt.HotelId = h.HotelId) AS GiaThapNhat
                 FROM dbo.Hotels h
-                WHERE h.IsVisible = 1 AND h.IsFeatured = 1
+                WHERE h.IsVisible = 1 AND h.ApprovalStatus = N'Đã duyệt' AND h.IsFeatured = 1
                 ORDER BY h.HotelId";
             DataTable dt = _db.LayDataTable(sql);
             dlKhachSanNoiBat.DataSource = dt;
@@ -50,6 +56,12 @@ namespace DatPhongKhachSan
             if (!DateTime.TryParse(txtNgayNhan.Text, out ngayNhan) || !DateTime.TryParse(txtNgayTra.Text, out ngayTra))
             {
                 lblThongBaoTim.Text = "Vui lòng chọn ngày nhận và ngày trả phòng hợp lệ.";
+                lblThongBaoTim.Visible = true;
+                return;
+            }
+            if (ngayNhan.Date < DateTime.Today)
+            {
+                lblThongBaoTim.Text = "Ngày nhận phòng không được nhỏ hơn ngày hiện tại.";
                 lblThongBaoTim.Visible = true;
                 return;
             }

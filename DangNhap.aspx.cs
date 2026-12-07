@@ -13,6 +13,22 @@ namespace DatPhongKhachSan
         {
             if (Session["UserId"] != null)
             {
+                DieuHuongTheoVaiTro(Convert.ToString(Session["Role"]));
+            }
+        }
+
+        private void DieuHuongTheoVaiTro(string role)
+        {
+            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                Response.Redirect("~/Admin/ThongKe.aspx");
+            }
+            else if (string.Equals(role, "Hotel", StringComparison.OrdinalIgnoreCase))
+            {
+                Response.Redirect("~/Hotel/QuanLyDatPhong.aspx");
+            }
+            else
+            {
                 Response.Redirect("~/Home.aspx");
             }
         }
@@ -52,21 +68,19 @@ namespace DatPhongKhachSan
             Session["Phone"] = Convert.ToString(user["Phone"]);
             Session["Role"] = Convert.ToString(user["Role"]);
 
+            string role = Convert.ToString(user["Role"]);
             string returnUrl = Request.QueryString["ReturnUrl"];
             if (!string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith("/") && !returnUrl.StartsWith("//"))
             {
-                Response.Redirect(returnUrl);
-                return;
+                // Không đưa Admin về trang tìm kiếm/đặt phòng của khách
+                if (!string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    Response.Redirect(returnUrl);
+                    return;
+                }
             }
 
-            if (string.Equals(Convert.ToString(user["Role"]), "Admin", StringComparison.OrdinalIgnoreCase))
-            {
-                Response.Redirect("~/Admin/ThongKe.aspx");
-            }
-            else
-            {
-                Response.Redirect("~/Home.aspx");
-            }
+            DieuHuongTheoVaiTro(role);
         }
     }
 }

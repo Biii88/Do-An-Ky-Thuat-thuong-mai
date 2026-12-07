@@ -15,11 +15,8 @@
                 <a href="~/Admin/ThongKe.aspx" runat="server" class="brand">StayVN Admin</a>
                 <nav class="nav-links">
                     <a href="~/Admin/ThongKe.aspx" runat="server">Thống kê</a>
-                    <a href="~/Admin/QuanLyKhachSan.aspx" runat="server">Khách sạn</a>
-                    <a href="~/Admin/QuanLyPhong.aspx" runat="server">Phòng &amp; Loại phòng</a>
-                    <a href="~/Admin/QuanLyDatPhong.aspx" runat="server">Đơn đặt phòng</a>
+                    <a href="~/Admin/QuanLyKhachSan.aspx" runat="server">Duyệt khách sạn</a>
                     <a href="~/Admin/QuanLyNguoiDung.aspx" runat="server">Người dùng &amp; Đánh giá</a>
-                    <a href="~/Home.aspx" runat="server">Về trang khách</a>
                     <asp:Label ID="lblAdminName" runat="server" CssClass="user-pill" />
                     <asp:LinkButton ID="btnDangXuat" runat="server" CssClass="nav-btn-link" OnClick="btnDangXuat_Click" CausesValidation="false">Đăng xuất</asp:LinkButton>
                 </nav>

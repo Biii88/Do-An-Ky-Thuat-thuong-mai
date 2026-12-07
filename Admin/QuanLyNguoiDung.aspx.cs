@@ -54,11 +54,17 @@ namespace DatPhongKhachSan.Admin
                 }
 
                 _db.ThucThiLenh(
-                    "UPDATE dbo.Users SET Role = CASE WHEN Role = N'Admin' THEN N'Customer' ELSE N'Admin' END WHERE UserId = @UserId",
+                    @"UPDATE dbo.Users
+                      SET Role = CASE
+                          WHEN Role = N'Customer' THEN N'Hotel'
+                          WHEN Role = N'Hotel' THEN N'Admin'
+                          ELSE N'Customer'
+                      END
+                      WHERE UserId = @UserId",
                     new SqlParameter("@UserId", userId));
 
                 lblThongBao.CssClass = "alert alert-success";
-                lblThongBao.Text = "Đã cập nhật vai trò người dùng.";
+                lblThongBao.Text = "Đã chuyển đổi vai trò người dùng (Customer -> Hotel -> Admin).";
                 lblThongBao.Visible = true;
                 NapNguoiDung();
             }

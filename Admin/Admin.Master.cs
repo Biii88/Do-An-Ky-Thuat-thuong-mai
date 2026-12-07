@@ -5,11 +5,20 @@ namespace DatPhongKhachSan.Admin
 {
     public partial class AdminMaster : System.Web.UI.MasterPage
     {
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (!BaoMat.LaAdmin(Session))
+            {
+                Response.Redirect("~/DangNhap.aspx?ReturnUrl=" + Server.UrlEncode(Request.RawUrl), true);
+                return;
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!BaoMat.LaAdmin(Session))
             {
-                Response.Redirect("~/DangNhap.aspx?ReturnUrl=" + Server.UrlEncode(Request.RawUrl));
+                Response.Redirect("~/DangNhap.aspx?ReturnUrl=" + Server.UrlEncode(Request.RawUrl), true);
                 return;
             }
             lblAdminName.Text = Server.HtmlEncode(Convert.ToString(Session["FullName"]));
@@ -19,7 +28,7 @@ namespace DatPhongKhachSan.Admin
         {
             Session.Clear();
             Session.Abandon();
-            Response.Redirect("~/Home.aspx");
+            Response.Redirect("~/DangNhap.aspx");
         }
     }
 }

@@ -12,10 +12,8 @@ namespace DatPhongKhachSan.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!Page.IsPostBack)
-            {
-                NapDanhSachDon();
-            }
+            Response.Redirect("~/Admin/ThongKe.aspx", true);
+            return;
         }
 
         private void NapDanhSachDon()
@@ -53,6 +51,7 @@ namespace DatPhongKhachSan.Admin
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out bookingId)) return;
 
             string trangThaiMoi = null;
+            string trangThaiYeuCau = null;
             switch (e.CommandName)
             {
                 case "XacNhan":
@@ -62,15 +61,19 @@ namespace DatPhongKhachSan.Admin
                         return;
                     }
                     trangThaiMoi = "Đã xác nhận";
+                    trangThaiYeuCau = "Chờ xác nhận";
                     break;
                 case "TuChoi":
                     trangThaiMoi = "Từ chối";
+                    trangThaiYeuCau = "Chờ xác nhận";
                     break;
                 case "NhanPhong":
                     trangThaiMoi = "Đã nhận phòng";
+                    trangThaiYeuCau = "Đã xác nhận";
                     break;
                 case "TraPhong":
                     trangThaiMoi = "Đã trả phòng";
+                    trangThaiYeuCau = "Đã nhận phòng";
                     break;
                 case "HuyDon":
                     trangThaiMoi = "Đã hủy";
@@ -79,12 +82,37 @@ namespace DatPhongKhachSan.Admin
 
             if (trangThaiMoi != null)
             {
-                _db.ThucThiLenh(
-                    "UPDATE dbo.Bookings SET Status = @Status WHERE BookingId = @BookingId",
-                    new SqlParameter("@Status", trangThaiMoi),
-                    new SqlParameter("@BookingId", bookingId));
+                int rows;
+                if (e.CommandName == "HuyDon")
+                {
+                    rows = _db.ThucThiLenh(
+                        @"UPDATE dbo.Bookings
+                          SET Status = @Status
+                          WHERE BookingId = @BookingId
+                            AND Status IN (N'Chờ xác nhận', N'Đã xác nhận')",
+                        new SqlParameter("@Status", trangThaiMoi),
+                        new SqlParameter("@BookingId", bookingId));
+                }
+                else
+                {
+                    rows = _db.ThucThiLenh(
+                        @"UPDATE dbo.Bookings
+                          SET Status = @Status
+                          WHERE BookingId = @BookingId
+                            AND Status = @ExpectedStatus",
+                        new SqlParameter("@Status", trangThaiMoi),
+                        new SqlParameter("@BookingId", bookingId),
+                        new SqlParameter("@ExpectedStatus", trangThaiYeuCau));
+                }
 
-                HienThongBao("Đã cập nhật đơn #" + bookingId + " sang trạng thái '" + trangThaiMoi + "'.", true);
+                if (rows > 0)
+                {
+                    HienThongBao("Đã cập nhật đơn #" + bookingId + " sang trạng thái '" + trangThaiMoi + "'.", true);
+                }
+                else
+                {
+                    HienThongBao("Không thể chuyển đơn #" + bookingId + " sang '" + trangThaiMoi + "' từ trạng thái hiện tại.", false);
+                }
                 NapDanhSachDon();
             }
         }

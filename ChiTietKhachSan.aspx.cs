@@ -26,6 +26,12 @@ namespace DatPhongKhachSan
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (BaoMat.LaAdmin(Session))
+            {
+                Response.Redirect("~/Admin/ThongKe.aspx", true);
+                return;
+            }
+
             int hotelId = LayHotelId();
             if (hotelId <= 0)
             {
@@ -55,7 +61,7 @@ namespace DatPhongKhachSan
         private void NapThongTinKhachSan(int hotelId)
         {
             DataTable dt = _db.LayDataTable(
-                "SELECT * FROM dbo.Hotels WHERE HotelId = @HotelId AND IsVisible = 1",
+                "SELECT * FROM dbo.Hotels WHERE HotelId = @HotelId AND IsVisible = 1 AND ApprovalStatus = N'Đã duyệt'",
                 new SqlParameter("@HotelId", hotelId));
 
             if (dt.Rows.Count == 0)
@@ -96,10 +102,28 @@ namespace DatPhongKhachSan
         {
             lblThongBaoNgay.Visible = false;
             DateTime ngayNhan, ngayTra;
-            if (!DateTime.TryParse(txtNgayNhan.Text, out ngayNhan) || !DateTime.TryParse(txtNgayTra.Text, out ngayTra) || ngayTra <= ngayNhan)
+            if (!DateTime.TryParse(txtNgayNhan.Text, out ngayNhan) || !DateTime.TryParse(txtNgayTra.Text, out ngayTra))
+            {
+                lblThongBaoNgay.Text = "Vui lòng chọn ngày nhận và ngày trả phòng hợp lệ.";
+                lblThongBaoNgay.Visible = true;
+                dlLoaiPhong.DataSource = null;
+                dlLoaiPhong.DataBind();
+                return;
+            }
+            if (ngayNhan.Date < DateTime.Today)
+            {
+                lblThongBaoNgay.Text = "Ngày nhận phòng không được nhỏ hơn ngày hiện tại.";
+                lblThongBaoNgay.Visible = true;
+                dlLoaiPhong.DataSource = null;
+                dlLoaiPhong.DataBind();
+                return;
+            }
+            if (ngayTra <= ngayNhan)
             {
                 lblThongBaoNgay.Text = "Vui lòng chọn ngày trả phòng sau ngày nhận phòng.";
                 lblThongBaoNgay.Visible = true;
+                dlLoaiPhong.DataSource = null;
+                dlLoaiPhong.DataBind();
                 return;
             }
 
@@ -161,8 +185,11 @@ namespace DatPhongKhachSan
             }
             int userId = Convert.ToInt32(Session["UserId"]);
             object count = _db.LayGiaTri(
-                @"SELECT COUNT(*) FROM dbo.Bookings
-                  WHERE UserId = @UserId AND HotelId = @HotelId AND Status = N'Đã trả phòng'",
+                @"SELECT COUNT(*) FROM dbo.Bookings b
+                  WHERE b.UserId = @UserId
+                    AND b.HotelId = @HotelId
+                    AND b.Status = N'Đã trả phòng'
+                    AND NOT EXISTS (SELECT 1 FROM dbo.Reviews r WHERE r.BookingId = b.BookingId)",
                 new SqlParameter("@UserId", userId),
                 new SqlParameter("@HotelId", hotelId));
             pnlGuiDanhGia.Visible = Convert.ToInt32(count ?? 0) > 0;
@@ -177,6 +204,12 @@ namespace DatPhongKhachSan
         {
             if (e.CommandName == "DatPhong")
             {
+                if (BaoMat.LaAdmin(Session) || BaoMat.LaKhachSan(Session))
+                {
+                    lblThongBaoNgay.Text = "Chỉ tài khoản Khách hàng mới được phép đặt phòng.";
+                    lblThongBaoNgay.Visible = true;
+                    return;
+                }
                 int hotelId = LayHotelId();
                 int roomTypeId;
                 if (int.TryParse(Convert.ToString(e.CommandArgument), out roomTypeId))
@@ -202,7 +235,47 @@ namespace DatPhongKhachSan
 
             int hotelId = LayHotelId();
             int userId = Convert.ToInt32(Session["UserId"]);
-            int rating = Convert.ToInt32(ddlSoSao.SelectedValue);
+            int rating;
+            if (!int.TryParse(ddlSoSao.SelectedValue, out rating) || rating < 1 || rating > 5)
+            {
+                lblThongBaoDanhGia.CssClass = "alert alert-danger";
+                lblThongBaoDanhGia.Text = "Số sao đánh giá không hợp lệ.";
+                lblThongBaoDanhGia.Visible = true;
+                return;
+            }
+
+            object daTraPhongCount = _db.LayGiaTri(
+                @"SELECT COUNT(*) FROM dbo.Bookings
+                  WHERE UserId = @UserId AND HotelId = @HotelId AND Status = N'Đã trả phòng'",
+                new SqlParameter("@UserId", userId),
+                new SqlParameter("@HotelId", hotelId));
+            if (Convert.ToInt32(daTraPhongCount ?? 0) == 0)
+            {
+                lblThongBaoDanhGia.CssClass = "alert alert-danger";
+                lblThongBaoDanhGia.Text = "Chỉ khách hàng đã trả phòng tại cơ sở này mới có thể gửi đánh giá.";
+                lblThongBaoDanhGia.Visible = true;
+                return;
+            }
+
+            object bookingIdObj = _db.LayGiaTri(
+                @"SELECT TOP 1 b.BookingId
+                  FROM dbo.Bookings b
+                  WHERE b.UserId = @UserId
+                    AND b.HotelId = @HotelId
+                    AND b.Status = N'Đã trả phòng'
+                    AND NOT EXISTS (SELECT 1 FROM dbo.Reviews r WHERE r.BookingId = b.BookingId)
+                  ORDER BY b.CheckOutDate DESC",
+                new SqlParameter("@UserId", userId),
+                new SqlParameter("@HotelId", hotelId));
+
+            if (bookingIdObj == null || bookingIdObj == DBNull.Value)
+            {
+                lblThongBaoDanhGia.CssClass = "alert alert-danger";
+                lblThongBaoDanhGia.Text = "Bạn đã gửi đánh giá cho các đơn đã trả phòng tại cơ sở này rồi.";
+                lblThongBaoDanhGia.Visible = true;
+                return;
+            }
+
             string comment = txtNoiDungDanhGia.Text.Trim();
 
             if (string.IsNullOrEmpty(comment))
@@ -214,10 +287,11 @@ namespace DatPhongKhachSan
             }
 
             _db.ThucThiLenh(
-                @"INSERT INTO dbo.Reviews (UserId, HotelId, Rating, Comment)
-                  VALUES (@UserId, @HotelId, @Rating, @Comment)",
+                @"INSERT INTO dbo.Reviews (UserId, HotelId, BookingId, Rating, Comment)
+                  VALUES (@UserId, @HotelId, @BookingId, @Rating, @Comment)",
                 new SqlParameter("@UserId", userId),
                 new SqlParameter("@HotelId", hotelId),
+                new SqlParameter("@BookingId", Convert.ToInt32(bookingIdObj)),
                 new SqlParameter("@Rating", rating),
                 new SqlParameter("@Comment", comment));
 
@@ -226,6 +300,7 @@ namespace DatPhongKhachSan
             lblThongBaoDanhGia.Text = "Cảm ơn bạn đã gửi đánh giá!";
             lblThongBaoDanhGia.Visible = true;
             NapDanhGia(hotelId);
+            KiemTraQuyenDanhGia(hotelId);
         }
     }
 }

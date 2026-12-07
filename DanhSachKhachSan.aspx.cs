@@ -13,6 +13,12 @@ namespace DatPhongKhachSan
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (BaoMat.LaAdmin(Session))
+            {
+                Response.Redirect("~/Admin/ThongKe.aspx", true);
+                return;
+            }
+
             if (!Page.IsPostBack)
             {
                 NapDiaDiem();
@@ -43,7 +49,7 @@ namespace DatPhongKhachSan
 
         private void NapDiaDiem()
         {
-            DataTable dt = _db.LayDataTable("SELECT DISTINCT Location FROM dbo.Hotels WHERE IsVisible = 1 ORDER BY Location");
+            DataTable dt = _db.LayDataTable("SELECT DISTINCT Location FROM dbo.Hotels WHERE IsVisible = 1 AND ApprovalStatus = N'Đã duyệt' ORDER BY Location");
             ddlDiaDiem.DataSource = dt;
             ddlDiaDiem.DataTextField = "Location";
             ddlDiaDiem.DataValueField = "Location";
@@ -61,10 +67,24 @@ namespace DatPhongKhachSan
                 lblLoi.Visible = true;
                 return;
             }
+            if (ngayNhan.Date < DateTime.Today)
+            {
+                lblLoi.Text = "Ngày nhận phòng không được nhỏ hơn ngày hiện tại.";
+                lblLoi.Visible = true;
+                dlKhachSan.DataSource = null;
+                dlKhachSan.DataBind();
+                lblKetQua.Text = "";
+                lblKhongCo.Visible = false;
+                return;
+            }
             if (ngayTra <= ngayNhan)
             {
                 lblLoi.Text = "Ngày trả phòng phải sau ngày nhận phòng.";
                 lblLoi.Visible = true;
+                dlKhachSan.DataSource = null;
+                dlKhachSan.DataBind();
+                lblKetQua.Text = "";
+                lblKhongCo.Visible = false;
                 return;
             }
 
@@ -82,6 +102,7 @@ namespace DatPhongKhachSan
                        (SELECT COUNT(*) FROM dbo.Reviews rv WHERE rv.HotelId = h.HotelId) AS SoDanhGia
                 FROM dbo.Hotels h
                 WHERE h.IsVisible = 1
+                  AND h.ApprovalStatus = N'Đã duyệt'
                   AND EXISTS (
                       SELECT 1
                       FROM dbo.RoomTypes rt
@@ -141,10 +162,11 @@ namespace DatPhongKhachSan
                 if (int.TryParse(Convert.ToString(e.CommandArgument), out hotelId))
                 {
                     string url = string.Format(
-                        "~/ChiTietKhachSan.aspx?id={0}&nhan={1}&tra={2}",
+                        "~/ChiTietKhachSan.aspx?id={0}&nhan={1}&tra={2}&khach={3}",
                         hotelId,
                         Server.UrlEncode(txtNgayNhan.Text),
-                        Server.UrlEncode(txtNgayTra.Text));
+                        Server.UrlEncode(txtNgayTra.Text),
+                        Server.UrlEncode(txtSoKhach.Text));
                     Response.Redirect(url);
                 }
             }

@@ -1,0 +1,36 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Hotel.master.cs" Inherits="DatPhongKhachSan.Hotel.HotelMaster" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">Quản lý Khách sạn</asp:ContentPlaceHolder></title>
+    <link href="~/Content/site.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <header class="admin-header">
+            <div class="header-inner">
+                <a href="~/Hotel/QuanLyDatPhong.aspx" runat="server" class="brand">StayVN Khách Sạn</a>
+                <nav class="nav-links">
+                    <a href="~/Hotel/ThongKeKhachSan.aspx" runat="server">Thống kê</a>
+                    <a href="~/Hotel/QuanLyDatPhong.aspx" runat="server">Xác nhận đặt phòng</a>
+                    <a href="~/Hotel/QuanLyPhong.aspx" runat="server">Quản lý phòng</a>
+                    <a href="~/Hotel/KhachSanCuaToi.aspx" runat="server">Cơ sở của tôi</a>
+                    <asp:Label ID="lblHotelOwnerName" runat="server" CssClass="user-pill" />
+                    <asp:LinkButton ID="btnDangXuat" runat="server" CssClass="nav-btn-link" OnClick="btnDangXuat_Click" CausesValidation="false">Đăng xuất</asp:LinkButton>
+                </nav>
+            </div>
+        </header>
+
+        <main class="admin-layout">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+
+        <footer class="site-footer">
+            Khu vực Chủ Khách Sạn - Hệ thống Đặt phòng Khách sạn &amp; Nhà nghỉ.
+        </footer>
+    </form>
+</body>
+</html>

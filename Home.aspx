@@ -1,4 +1,4 @@
-<%@ Page Title="Trang chủ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Home.aspx.cs" Inherits="DatPhongKhachSan.Home" %>
+    <%@ Page Title="Trang chủ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Home.aspx.cs" Inherits="DatPhongKhachSan.Home" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Trang chủ - Đặt phòng Khách sạn &amp; Nhà nghỉ
